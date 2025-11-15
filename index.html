@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>AI Text Detector</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <!-- Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #0f172a, #1d4ed8);
+      --card-bg: rgba(15, 23, 42, 0.92);
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.15);
+      --danger: #f97373;
+      --success: #4ade80;
+      --text-main: #e5e7eb;
+      --text-muted: #9ca3af;
+      --border-subtle: rgba(148, 163, 184, 0.3);
+      --shadow-soft: 0 22px 45px rgba(15, 23, 42, 0.65);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background-image: var(--bg-gradient);
+      background-attachment: fixed;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 960px;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      color: #cbd5f5;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-chip {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 20% 0, #38bdf8, #1d4ed8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 17px;
+      color: #e5f4ff;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.6);
+    }
+
+    .nav-title {
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .nav-pill {
+      font-size: 11px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    .card {
+      position: relative;
+      border-radius: 18px;
+      background: var(--card-bg);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      box-shadow: var(--shadow-soft);
+      padding: 22px 22px 20px;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 0 0, rgba(56, 189, 248, 0.11), transparent 55%);
+      opacity: 0.9;
+      pointer-events: none;
+    }
+
+    .card-inner {
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .hero-main h1 {
+      font-size: 24px;
+      margin: 0 0 4px;
+    }
+
+    .hero-main p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-muted);
+      max-width: 480px;
+    }
+
+    .hero-tagline {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--accent);
+      margin-bottom: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hero-tagline-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #22c55e;
+      box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.28);
+    }
+
+    .hero-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      min-width: 160px;
+    }
+
+    .hero-chip {
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: rgba(15, 118, 210, 0.2);
+      border: 1px solid rgba(59, 130, 246, 0.6);
+      color: #dbeafe;
+    }
+
+    .hero-metric {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .hero-metric span {
+      color: #e5e7eb;
+      font-weight: 500;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 2.1fr) minmax(0, 1.1fr);
+      gap: 18px;
+      margin-top: 8px;
+    }
+
+    @media (max-width: 800px) {
+      .layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .hero-right {
+        align-items: flex-start;
+      }
+    }
+
+    .field-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 6px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 220px;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text-main);
+      font-size: 13px;
+      resize: vertical;
+      outline: none;
+      line-height: 1.5;
+    }
+
+    textarea::placeholder {
+      color: #6b7280;
+    }
+
+    textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.45);
+    }
+
+    .actions-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 10px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 17px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #2563eb, #38bdf8);
+      color: #f9fafb;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 15px 35px rgba(37, 99, 235, 0.7);
+      transition: transform 0.06s ease-out, box-shadow 0.06s ease-out, filter 0.06s ease-out;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 20px 40px rgba(37, 99, 235, 0.85);
+      filter: brightness(1.03);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+      box-shadow: 0 10px 26px rgba(37, 99, 235, 0.6);
+    }
+
+    .btn-icon {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(219, 234, 254, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      background: rgba(15, 23, 42, 0.5);
+    }
+
+    .length-indicator {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .length-indicator span {
+      color: #e5e7eb;
+      font-weight: 500;
+    }
+
+    .panel {
+      border-radius: 14px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      background: radial-gradient(circle at top left, rgba(56, 189, 248, 0.23), rgba(15, 23, 42, 0.96));
+      padding: 12px 12px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .result-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .result-title {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      background: rgba(15, 23, 42, 0.7);
+    }
+
+    .badge-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #fbbf24;
+    }
+
+    .badge-dot.ai {
+      background: var(--danger);
+    }
+
+    .badge-dot.human {
+      background: var(--success);
+    }
+
+    .score-display {
+      font-size: 26px;
+      font-weight: 700;
+    }
+
+    .score-display span {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-left: 5px;
+    }
+
+    .score-bar-wrap {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+    }
+
+    .score-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #22c55e, #eab308, #ef4444);
+      transition: width 0.25s ease-out;
+    }
+
+    .result-note {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 2px;
+    }
+
+    .small-chip {
+      font-size: 11px;
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      color: var(--text-muted);
+    }
+
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="nav">
+      <div class="nav-left">
+        <div class="logo-chip">AI</div>
+        <div>
+          <div class="nav-title">Text Insight</div>
+          <div style="font-size:11px; color:#9ca3af;">AI / Human likelihood checker</div>
+        </div>
+      </div>
+      <div class="nav-pill">
+        Local Demo · v1.0
+      </div>
+    </header>
+
+    <main class="card">
+      <div class="card-inner">
+        <section class="hero-header">
+          <div class="hero-main">
+            <div class="hero-tagline">
+              <span class="hero-tagline-dot"></span>
+              LIVE ANALYSIS
+            </div>
+            <h1>Is this text AI-generated?</h1>
+            <p>
+              Paste any text snippet and get an estimated probability that it was generated by an AI model
+              rather than written by a human.
+            </p>
+          </div>
+          <div class="hero-right">
+            <div class="hero-chip">Runs locally · No data is uploaded</div>
+            <div class="hero-metric">
+              Typical range: <span>0%–100% AI probability</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="layout">
+          <!-- Left: input -->
+          <div>
+            <div class="field-label">Input text</div>
+            <textarea id="inputText" placeholder="Paste your paragraph, essay, answer, or assignment text here..."></textarea>
+
+            <div class="actions-row">
+              <button class="btn-primary" id="checkBtn">
+                <span class="btn-icon">▶</span>
+                <span>Run AI check</span>
+              </button>
+              <div class="length-indicator">
+                Length: <span id="charCount">0</span> characters
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: result panel -->
+          <aside class="panel">
+            <div class="result-header">
+              <div>
+                <div class="field-label" style="margin-bottom:4px;">Result</div>
+                <div class="result-title" id="resultLabel">Waiting for input…</div>
+              </div>
+              <div class="badge" id="resultBadge">
+                <span class="badge-dot"></span>
+                <span>Status</span>
+              </div>
+            </div>
+
+            <div class="score-display" id="scoreText">0.00%
+              <span>AI probability</span>
+            </div>
+
+            <div class="score-bar-wrap">
+              <div class="score-bar" id="scoreBar"></div>
+            </div>
+
+            <p class="result-note" id="resultNote">
+              Paste some text on the left and press “Run AI check” to see how likely the content is to have been generated by an AI model. Higher values indicate more AI-like patterns.
+            </p>
+
+            <div class="chips-row">
+              <div class="small-chip">Heuristic model</div>
+              <div class="small-chip">Local only</div>
+              <div class="small-chip">For demonstration</div>
+            </div>
+          </aside>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const inputEl = document.getElementById("inputText");
+    const btn = document.getElementById("checkBtn");
+    const charCount = document.getElementById("charCount");
+    const scoreText = document.getElementById("scoreText");
+    const scoreBar = document.getElementById("scoreBar");
+    const resultLabel = document.getElementById("resultLabel");
+    const resultNote = document.getElementById("resultNote");
+    const resultBadge = document.getElementById("resultBadge");
+
+    function setBadge(mode) {
+      const dot = resultBadge.querySelector(".badge-dot");
+      const text = resultBadge.querySelector("span:last-child");
+
+      if (mode === "ai") {
+        dot.classList.add("ai");
+        dot.classList.remove("human");
+        text.textContent = "AI-like";
+      } else if (mode === "human") {
+        dot.classList.add("human");
+        dot.classList.remove("ai");
+        text.textContent = "Human-like";
+      } else {
+        dot.classList.remove("ai", "human");
+        text.textContent = "Status";
+      }
+    }
+
+    inputEl.addEventListener("input", () => {
+      charCount.textContent = inputEl.value.length;
+    });
+
+    btn.addEventListener("click", async () => {
+      const text = inputEl.value.trim();
+      if (!text) {
+        resultLabel.textContent = "No text provided";
+        resultNote.textContent = "Please paste some text on the left before running the analysis.";
+        scoreText.textContent = "0.00%";
+        scoreBar.style.width = "0%";
+        setBadge("neutral");
+        return;
+      }
+
+      resultLabel.textContent = "Analyzing…";
+      resultNote.textContent = "Running model on the provided text. This may take a moment for longer passages.";
+      setBadge("neutral");
+
+      try {
+        const res = await fetch("http://127.0.0.1:8000/check", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text })
+        });
+
+        const data = await res.json();
+        const pct = (data.ai_probability || 0).toFixed(2);
+
+        scoreText.textContent = pct + "%";
+        scoreBar.style.width = Math.min(100, Math.max(0, data.ai_probability || 0)) + "%";
+
+        if (data.label) {
+          resultLabel.textContent = data.label;
+        } else {
+          resultLabel.textContent = "Analysis complete";
+        }
+
+        if (data.ai_probability >= 60) {
+          setBadge("ai");
+          resultNote.textContent =
+            "This text strongly matches patterns typically seen in AI-generated content. Use this as a signal, not absolute proof.";
+        } else if (data.ai_probability <= 40) {
+          setBadge("human");
+          resultNote.textContent =
+            "This text looks more like natural human-written content. Short or very simple texts can still confuse the model.";
+        } else {
+          setBadge("neutral");
+          resultNote.textContent =
+            "This text falls into an uncertain middle zone. It may contain a mix of human and AI-style characteristics.";
+        }
+
+      } catch (err) {
+        console.error(err);
+        resultLabel.textContent = "Error contacting backend";
+        resultNote.textContent = "The detector API is not reachable. Make sure your FastAPI server is running on http://127.0.0.1:8000.";
+        scoreText.textContent = "0.00%";
+        scoreBar.style.width = "0%";
+        setBadge("neutral");
+      }
+    });
+  </script>
+</body>
+</html>
